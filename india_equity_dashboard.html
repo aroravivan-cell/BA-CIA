@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>India Equity Research Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --bg2: #12151c;
+    --bg3: #171b24;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --text2: #8b90a0;
+    --text3: #555b6e;
+    --accent: #3b82f6;
+    --accent2: #1d4ed8;
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.1);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.1);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.1);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167,139,250,0.1);
+    --teal: #2dd4bf;
+    --teal-bg: rgba(45,212,191,0.1);
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Inter', sans-serif;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-mark {
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: #fff;
+  }
+  .logo-text {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+  .header-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text2);
+    font-family: var(--mono);
+  }
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ── LAYOUT ── */
+  .shell {
+    display: flex;
+    height: calc(100vh - 57px);
+  }
+  .sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    background: var(--bg2);
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0 16px 8px;
+    font-family: var(--mono);
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text2);
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(59,130,246,0.06); }
+  .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+  .sidebar-divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--bg);
+  }
+
+  /* ── SEARCH BAR ── */
+  .searchbar {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .ticker-input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 0 14px;
+    gap: 10px;
+  }
+  .ticker-input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+  .ticker-input-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    white-space: nowrap;
+  }
+  .ticker-input-wrap input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 14px;
+    font-family: var(--mono);
+    font-weight: 500;
+    padding: 10px 0;
+    letter-spacing: 0.04em;
+  }
+  .ticker-input-wrap input::placeholder { color: var(--text3); font-weight: 400; }
+  .btn {
+    padding: 9px 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border2);
+    background: var(--bg3);
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--sans);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:hover { background: rgba(255,255,255,0.05); border-color: var(--border2); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+  .btn-primary:hover { background: #2563eb; border-color: #2563eb; }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--text2); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+
+  /* ── PANELS ── */
+  .panel { display: none; padding: 24px; }
+  .panel.active { display: block; }
+
+  /* ── METRIC CARDS ── */
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .metric-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .metric-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: var(--mono);
+    margin-bottom: 6px;
+  }
+  .metric-val {
+    font-size: 20px;
+    font-weight: 600;
+    font-family: var(--mono);
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .metric-val.green { color: var(--green); }
+  .metric-val.red { color: var(--red); }
+  .metric-val.muted { color: var(--text2); }
+  .metric-sub {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin-top: 2px;
+  }
+
+  /* ── GRID LAYOUTS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-macro { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: var(--mono);
+  }
+  .chart-wrap { position: relative; width: 100%; }
+  .h160 { height: 160px; }
+  .h200 { height: 200px; }
+  .h220 { height: 220px; }
+
+  /* ── AI OUTPUT ── */
+  .ai-block {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+    font-family: var(--sans);
+    min-height: 80px;
+  }
+  .ai-block.loading {
+    color: var(--text3);
+    font-style: italic;
+  }
+  .ai-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-family: var(--mono);
+    margin-bottom: 10px;
+  }
+  .ai-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* ── SPINNER ── */
+  .spinner {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── BADGES ── */
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+    display: inline-block;
+  }
+  .badge-buy { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
+  .badge-sell { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+  .badge-hold { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
+  .badge-nse { background: rgba(59,130,246,0.1); color: #60a5fa; border: 1px solid rgba(59,130,246,0.2); }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-family: var(--mono);
+    margin-bottom: 14px;
+  }
+
+  /* ── PORTFOLIO TABLE ── */
+  .port-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .port-table th {
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: var(--mono);
+    border-bottom: 1px solid var(--border);
+  }
+  .port-table td {
+    padding: 12px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .port-table tr:last-child td { border-bottom: none; }
+  .port-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .ticker-tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: #60a5fa;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.2);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .mono-val { font-family: var(--mono); font-size: 13px; }
+
+  /* ── ADD HOLDING ROW ── */
+  .add-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .add-row input {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--mono);
+    padding: 8px 12px;
+    outline: none;
+    min-width: 0;
+  }
+  .add-row input:focus { border-color: var(--accent); }
+  .add-row input::placeholder { color: var(--text3); }
+  .add-row input.flex-1 { flex: 1; }
+  .add-row input.w80 { width: 80px; }
+  .add-row input.w110 { width: 110px; }
+
+  /* ── MACRO SIGNAL ROW ── */
+  .signal-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .signal-row:last-child { border-bottom: none; }
+  .signal-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+  .signal-icon.bull { background: var(--green-bg); }
+  .signal-icon.bear { background: var(--red-bg); }
+  .signal-icon.neut { background: var(--teal-bg); }
+  .signal-title { font-size: 12px; font-weight: 600; font-family: var(--mono); margin-bottom: 4px; }
+  .signal-desc { font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center;
+    padding: 40px;
+    color: var(--text3);
+    font-size: 13px;
+  }
+  .empty-icon { font-size: 28px; display: block; margin-bottom: 10px; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* ── PANEL HEADER ── */
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .panel-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .panel-subtitle {
+    font-size: 12px;
+    color: var(--text2);
+    font-family: var(--mono);
+    margin-top: 2px;
+  }
+
+  /* ── DELETE BTN ── */
+  .del-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 12px;
+    padding: 3px 7px;
+    transition: all 0.15s;
+  }
+  .del-btn:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+
+  /* ── FII TABLE ── */
+  .fii-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .fii-row:last-child { border-bottom: none; }
+  .fii-bar-wrap { flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+  .fii-bar { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+  .fii-label { font-size: 11px; font-family: var(--mono); color: var(--text2); width: 36px; }
+  .fii-val { font-size: 11px; font-family: var(--mono); width: 80px; text-align: right; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">₹</div>
+    <div>
+      <div class="logo-text">NSE Research Terminal</div>
+      <div class="logo-sub">AI-Powered · Indian Equities</div>
+    </div>
+  </div>
+  <div class="header-status">
+    <div class="status-dot"></div>
+    <span>AI Engine Online</span>
+    <span style="margin-left:12px;color:var(--text3);" id="clock"></span>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-section-label">Analysis</div>
+    <div class="nav-item active" onclick="switchPanel('technicals',this)" data-panel="technicals">
+      <span class="nav-icon">📈</span> Technicals
+    </div>
+    <div class="nav-item" onclick="switchPanel('fundamentals',this)" data-panel="fundamentals">
+      <span class="nav-icon">🏛️</span> Fundamentals
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="nav-section-label">Market</div>
+    <div class="nav-item" onclick="switchPanel('macro',this)" data-panel="macro">
+      <span class="nav-icon">🌐</span> Macro
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="nav-section-label">Portfolio</div>
+    <div class="nav-item" onclick="switchPanel('portfolio',this)" data-panel="portfolio">
+      <span class="nav-icon">💼</span> Holdings
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- SEARCHBAR -->
+    <div class="searchbar">
+      <div class="ticker-input-wrap">
+        <span class="ticker-input-label">NSE:</span>
+        <input type="text" id="tickerInput" placeholder="RELIANCE · INFY · HDFCBANK · TATAMOTORS" autocomplete="off" />
+        <span class="badge badge-nse" style="font-size:10px;">NSE/BSE</span>
+      </div>
+      <button class="btn btn-primary" onclick="analyzeStock()">⚡ Analyse</button>
+      <button class="btn" onclick="addCurrentToPortfolio()">+ Portfolio</button>
+    </div>
+
+    <!-- ══════════════ TECHNICALS PANEL ══════════════ -->
+    <div id="panel-technicals" class="panel active">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title" id="tech-title">Technical Analysis</div>
+          <div class="panel-subtitle">Price action · RSI · MACD · Momentum</div>
+        </div>
+        <div id="tech-badge" style="display:none;"></div>
+      </div>
+
+      <div class="metric-row" id="tech-metrics">
+        <div class="metric-card"><div class="metric-label">LTP</div><div class="metric-val muted" id="m-ltp">—</div></div>
+        <div class="metric-card"><div class="metric-label">1D Change</div><div class="metric-val muted" id="m-chg">—</div></div>
+        <div class="metric-card"><div class="metric-label">52W High</div><div class="metric-val muted" id="m-hi">—</div></div>
+        <div class="metric-card"><div class="metric-label">52W Low</div><div class="metric-val muted" id="m-lo">—</div></div>
+        <div class="metric-card"><div class="metric-label">RSI (14)</div><div class="metric-val muted" id="m-rsi">—</div></div>
+        <div class="metric-card"><div class="metric-label">MACD</div><div class="metric-val muted" id="m-macd">—</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Price trend · 12M</div>
+          </div>
+          <div class="chart-wrap h200"><canvas id="priceChart" role="img" aria-label="12-month price trend for selected stock"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">RSI (14) · overbought / oversold</div>
+          </div>
+          <div class="chart-wrap h200"><canvas id="rsiChart" role="img" aria-label="RSI chart with overbought and oversold bands"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ai-label"><div class="ai-dot"></div> AI Technical View <span id="tech-spinner" style="display:none;" class="spinner"></span></div>
+        <div class="ai-block loading" id="tech-ai">Enter a ticker above and click Analyse to get an AI-powered technical assessment with trend, support/resistance, and a directional call.</div>
+      </div>
+    </div>
+
+    <!-- ══════════════ FUNDAMENTALS PANEL ══════════════ -->
+    <div id="panel-fundamentals" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title" id="fund-title">Fundamental Analysis</div>
+          <div class="panel-subtitle">Valuation · Margins · Balance sheet · FCF</div>
+        </div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-card"><div class="metric-label">P/E</div><div class="metric-val muted" id="f-pe">—</div><div class="metric-sub" id="f-pe-sub"></div></div>
+        <div class="metric-card"><div class="metric-label">EV/EBITDA</div><div class="metric-val muted" id="f-ev">—</div></div>
+        <div class="metric-card"><div class="metric-label">P/B</div><div class="metric-val muted" id="f-pb">—</div></div>
+        <div class="metric-card"><div class="metric-label">ROCE</div><div class="metric-val muted" id="f-roce">—</div></div>
+        <div class="metric-card"><div class="metric-label">Debt/Equity</div><div class="metric-val muted" id="f-de">—</div></div>
+        <div class="metric-card"><div class="metric-label">Div Yield</div><div class="metric-val muted" id="f-div">—</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Revenue &amp; PAT · FY21–FY25E</div></div>
+          <div class="chart-wrap h200"><canvas id="revChart" role="img" aria-label="Revenue and PAT bar chart FY21 to FY25 estimated"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Margin profile · EBITDA &amp; PAT %</div></div>
+          <div class="chart-wrap h200"><canvas id="marginChart" role="img" aria-label="EBITDA and PAT margin trend line chart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ai-label"><div class="ai-dot"></div> AI Fundamental View <span id="fund-spinner" style="display:none;" class="spinner"></span></div>
+        <div class="ai-block loading" id="fund-ai">Enter a ticker above and click Analyse to get a full fundamental assessment with valuation vs sector, margin quality, and a Buy/Hold/Sell call with target range.</div>
+      </div>
+    </div>
+
+    <!-- ══════════════ MACRO PANEL ══════════════ -->
+    <div id="panel-macro" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Macro Dashboard</div>
+          <div class="panel-subtitle">RBI · FII/DII flows · Rates · Currency</div>
+        </div>
+        <button class="btn btn-primary" onclick="refreshMacro()" id="macroBtn">⚡ Refresh signals</button>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-card"><div class="metric-label">RBI Repo</div><div class="metric-val muted" id="mac-repo">6.50%</div></div>
+        <div class="metric-card"><div class="metric-label">CPI YoY</div><div class="metric-val muted" id="mac-cpi">4.83%</div></div>
+        <div class="metric-card"><div class="metric-label">USD/INR</div><div class="metric-val muted" id="mac-usd">₹83.42</div></div>
+        <div class="metric-card"><div class="metric-label">10Y G-Sec</div><div class="metric-val muted" id="mac-gsec">7.02%</div></div>
+        <div class="metric-card"><div class="metric-label">Nifty P/E</div><div class="metric-val muted" id="mac-npe">22.4x</div></div>
+        <div class="metric-card"><div class="metric-label">VIX</div><div class="metric-val muted" id="mac-vix">13.6</div></div>
+      </div>
+
+      <div class="grid-macro">
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header"><div class="card-title">FII / DII net flows · ₹ Cr · last 5 sessions</div></div>
+            <div class="chart-wrap h160"><canvas id="fiiChart" role="img" aria-label="FII and DII net flow bar chart last 5 sessions"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Sector momentum (relative to Nifty)</div></div>
+            <div class="chart-wrap h160"><canvas id="sectorChart" role="img" aria-label="Sector relative performance chart"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ai-label"><div class="ai-dot"></div> AI Macro Signals <span id="macro-spinner" style="display:none;" class="spinner"></span></div>
+          <div id="macro-signals">
+            <div class="empty"><span class="empty-icon">🌐</span>Click "Refresh signals" to get live AI macro analysis covering RBI policy, FII flows, and equity implications.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ PORTFOLIO PANEL ══════════════ -->
+    <div id="panel-portfolio" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Portfolio Tracker</div>
+          <div class="panel-subtitle">Holdings · P&amp;L · Allocation · Risk</div>
+        </div>
+        <button class="btn btn-primary" onclick="reviewPortfolio()">⚡ AI portfolio review</button>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-card"><div class="metric-label">Holdings</div><div class="metric-val" id="p-count">0</div></div>
+        <div class="metric-card"><div class="metric-label">Invested</div><div class="metric-val" id="p-invested">₹0</div></div>
+        <div class="metric-card"><div class="metric-label">Current value</div><div class="metric-val" id="p-current">₹0</div></div>
+        <div class="metric-card"><div class="metric-label">Total P&amp;L</div><div class="metric-val" id="p-pnl">₹0</div></div>
+        <div class="metric-card"><div class="metric-label">Return %</div><div class="metric-val" id="p-ret">0%</div></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Holdings</div></div>
+          <table class="port-table">
+            <thead>
+              <tr>
+                <th>Ticker</th><th>Qty</th><th>Avg cost</th><th>LTP</th><th>P&amp;L</th><th>Signal</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="port-body">
+              <tr><td colspan="7" class="empty" style="padding:32px;">No holdings yet. Analyse a stock and click "+ Portfolio", or add below.</td></tr>
+            </tbody>
+          </table>
+          <div class="add-row">
+            <input class="flex-1" type="text" id="p-ticker" placeholder="TICKER" />
+            <input class="w80" type="number" id="p-qty" placeholder="Qty" />
+            <input class="w110" type="number" id="p-cost" placeholder="Avg cost ₹" />
+            <button class="btn btn-primary" onclick="manualAdd()">+ Add</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Allocation</div></div>
+          <div class="chart-wrap h200"><canvas id="allocChart" role="img" aria-label="Portfolio allocation donut chart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ai-label"><div class="ai-dot"></div> AI Portfolio Review <span id="port-spinner" style="display:none;" class="spinner"></span></div>
+        <div class="ai-block loading" id="port-ai">Add holdings above, then click "AI portfolio review" to get a hedge-fund grade analysis covering concentration risk, sector exposure, P&amp;L quality, and rebalancing suggestions.</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── CLOCK ──
+(function clock() {
+  const el = document.getElementById('clock');
+  const tick = () => {
+    const d = new Date();
+    el.textContent = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' IST';
+  };
+  tick(); setInterval(tick, 1000);
+})();
+
+// ── STATE ──
+let currentTicker = '';
+let portfolio = [];
+let charts = {};
+
+// ── PANEL SWITCHING ──
+function switchPanel(name, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+// ── SEEDED RNG ──
+function rng(seed) {
+  const x = Math.sin(seed) * 10000;
+  return x - Math.floor(x);
+}
+function seedOf(ticker) {
+  return ticker.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+}
+
+// ── CHART HELPERS ──
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+// ── SEED METRICS ──
+function seedMetrics(ticker) {
+  const s = seedOf(ticker);
+  const ltp = Math.round(200 + rng(s) * 4800);
+  const chgRaw = ((rng(s+1) - 0.46) * 7);
+  const chg = parseFloat(chgRaw.toFixed(2));
+  const hi = Math.round(ltp * (1.05 + rng(s+2) * 0.35));
+  const lo = Math.round(ltp * (0.60 + rng(s+3) * 0.2));
+  const rsiVal = Math.round(28 + rng(s+4) * 55);
+  const macdRaw = ((rng(s+5) - 0.45) * 20);
+  const pe = parseFloat((12 + rng(s+6) * 42).toFixed(1));
+  const ev = parseFloat((8 + rng(s+7) * 22).toFixed(1));
+  const pb = parseFloat((1 + rng(s+8) * 9).toFixed(1));
+  const roce = parseFloat((8 + rng(s+9) * 30).toFixed(1));
+  const de = parseFloat((rng(s+10) * 1.8).toFixed(2));
+  const divY = parseFloat((rng(s+11) * 4).toFixed(2));
+
+  // Technicals
+  setText('m-ltp', '₹' + ltp.toLocaleString('en-IN'));
+  const chgEl = document.getElementById('m-chg');
+  chgEl.textContent = (chg >= 0 ? '+' : '') + chg + '%';
+  chgEl.className = 'metric-val ' + (chg >= 0 ? 'green' : 'red');
+  setText('m-hi', '₹' + hi.toLocaleString('en-IN'));
+  setText('m-lo', '₹' + lo.toLocaleString('en-IN'));
+  const rsiEl = document.getElementById('m-rsi');
+  rsiEl.textContent = rsiVal;
+  rsiEl.className = 'metric-val ' + (rsiVal > 70 ? 'red' : rsiVal < 30 ? 'green' : 'muted');
+  const macdEl = document.getElementById('m-macd');
+  macdEl.textContent = (macdRaw >= 0 ? '+' : '') + macdRaw.toFixed(1);
+  macdEl.className = 'metric-val ' + (macdRaw >= 0 ? 'green' : 'red');
+
+  // Fundamentals
+  setText('f-pe', pe + 'x');
+  setText('f-ev', ev + 'x');
+  setText('f-pb', pb + 'x');
+  const roceEl = document.getElementById('f-roce');
+  roceEl.textContent = roce + '%';
+  roceEl.className = 'metric-val ' + (roce > 20 ? 'green' : roce < 10 ? 'red' : 'muted');
+  setText('f-de', de + 'x');
+  setText('f-div', divY + '%');
+
+  return { ltp, chg, hi, lo, rsiVal, macdRaw, pe, ev, pb, roce, de, divY };
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+// ── SEED CHARTS ──
+function seedCharts(ticker) {
+  const s = seedOf(ticker);
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const base = 300 + rng(s) * 3000;
+  const prices = months.map((_, i) => Math.round(base * (1 + (rng(s + i*7) - 0.44) * 0.14)));
+  const rsiData = months.map((_, i) => Math.round(28 + rng(s + i*13) * 55));
+  const yrs = ['FY21','FY22','FY23','FY24','FY25E'];
+  const revs = [8000, 9500, 11200, 13100, 15400].map((v, i) => Math.round(v * (0.5 + rng(s + i) * 1.0)));
+  const pats = revs.map((r, i) => Math.round(r * (0.07 + rng(s + i + 10) * 0.13)));
+  const ebitda = yrs.map((_, i) => parseFloat((12 + rng(s + i*3) * 14).toFixed(1)));
+  const patM = yrs.map((_, i) => parseFloat((6 + rng(s + i*5) * 10).toFixed(1)));
+
+  // Price chart
+  destroyChart('priceChart');
+  charts['priceChart'] = new Chart(document.getElementById('priceChart'), {
+    type: 'line',
+    data: { labels: months, datasets: [{
+      label: ticker, data: prices,
+      borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.06)',
+      fill: true, tension: 0.4, pointRadius: 2, pointHoverRadius: 4,
+      borderWidth: 1.5
+    }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#555b6e', font: { family: 'IBM Plex Mono', size: 10 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#555b6e', font: { family: 'IBM Plex Mono', size: 10 }, callback: v => '₹' + v.toLocaleString('en-IN') } }
+      }
+    }
+  });
+
+  // RSI chart
+  destroyChart('rsiChart');
+  charts['rsiChart'] = new Chart(document.getElementById('rsiChart'), {
+    type: 'line',
+    data: { labels: months, datasets: [
+      { label: 'RSI', data: rsiData, borderColor: '#a78bfa', backgroundColor: 'transparent', tension: 0.4, pointRadius: 2, borderWidth: 1.5 },
+      { label: 'OB 70', data: months.map(() => 70), borderColor: '#ef4444', borderDash: [4,3], pointRadius: 0, backgroundColor: 'transparent', borderWidth: 1 },
+      { label: 'OS 30', data: months.map(() => 30), borderColor: '#22c55e', borderDash: [4,3], pointRadius: 0, backgroundColor: 'transparent', borderWidth: 1 }
+    ] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#555b6e', font: { family: 'IBM Plex Mono', size: 10 } } },
+        y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#555b6e', font: { family: 'IBM Plex Mono', size: 10 } } }
+      }
+    }
+  });
+
+  // Revenue chart
+  destroyChart('revChart');
+  charts['revChart'] = new Chart(document.getElementById('revChart'), {
+    type: 'bar',
+    data: { labels: yrs, datasets: [
+      { label: 'Revenue', data: revs, backgroundColor: 'rgba(59,130,246,0.35)', borderColor: '#3b82f6', borderWidth: 1 },
+      { label: 'PAT', data: pats, backgroundColor: 'rgba(34,197,94,0.35)', borderColor: '#22c55e', borderWidth: 1 }
+    ] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#555b6e', font: { family: 'IBM Plex Mono', size: 10 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#555b6e', font: { family: 'IBM Plex Mono', size: 10 }, callback: v => '₹' + (v/1000).toFixed(0) + 'K Cr' } }
+      }
+    }
+  });
+
+  // Margin chart
+  destroyChart('marginChart');
+  charts['marginChart'] = new Chart(document.getElementById('marginChart'), {
+    type: 'line',
+    data: { labels: yrs, datasets: [
+      { label: 'EBITDA %', data: ebitda, borderColor: '#2dd4bf', backgroundColor: 'transparent', tension: 0.4, pointRadius: 4, borderWidth: 1.5 },
+      { label: 'PAT %', data: patM, borderColor: '#f59e0b', backgroundColor: 'transparent', tension: 0.4, pointRadius: 4, borderDash: [5,3], borderWidth: 1.5 }
+    ] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#555b6e', font: { family: 'IBM Plex Mono', size: 10 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#555b6e', font: { family: 'IBM Plex Mono', size: 10 }, callback: v => v + '%' } }
+      }
+    }
+  });
+}
+
+// ── MACRO CHARTS ──
+function buildMacroCharts() {
+  const sessions = ['Mon','Tue','Wed','Thu','Fri'];
+  const fiiData = [1240, -860, 2100, -320, 980];
+  const diiData = [-800, 1200, -600, 1500, -200];
+
+  destroyChart('fiiChart');
+  charts['fiiChart'] = new Chart(document.getElementById('fiiChart'), {
+    type: 'bar',
+    data: { labels: sessions, datasets: [
+      { label: 'FII', data: fiiData, backgroundColor: fiiData.map(v => v >= 0 ? 'rgba(59,130,246,0.5)' : 'rgba(239,68,68,0.5)'), borderColor: fiiData.map(v => v >= 0 ? '#3b82f6' : '#ef4444'), borderWidth: 1 },
+      { label: 'DII', data: diiData, backgroundColor: diiData.map(v => v >= 0 ? 'rgba(34,197,94,0.4)' : 'rgba(245,158,11,0.4)'), borderColor: diiData.map(v => v >= 0 ? '#22c55e' : '#f59e0b'), borderWidth: 1 }
+    ] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#555b6e', font: { family: 'IBM Plex Mono', size: 10 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#555b6e', font: { family: 'IBM Plex Mono', size: 10 }, callback: v => (v >= 0 ? '' : '-') + '₹' + Math.abs(v) } }
+      }
+    }
+  });
+
+  const sectors = ['IT', 'Banks', 'FMCG', 'Auto', 'Pharma', 'Metals', 'Realty'];
+  const perf = [4.2, -1.1, 2.8, 6.1, -0.4, 3.7, -2.2];
+  destroyChart('sectorChart');
+  charts['sectorChart'] = new Chart(document.getElementById('sectorChart'), {
+    type: 'bar',
+    data: { labels: sectors, datasets: [{
+      label: 'vs Nifty %', data: perf,
+      backgroundColor: perf.map(v => v >= 0 ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)'),
+      borderColor: perf.map(v => v >= 0 ? '#22c55e' : '#ef4444'),
+      borderWidth: 1
+    }] },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#555b6e', font: { family: 'IBM Plex Mono', size: 10 }, callback: v => v + '%' } },
+        y: { grid: { display: false }, ticks: { color: '#8b90a0', font: { family: 'IBM Plex Mono', size: 10 } } }
+      }
+    }
+  });
+}
+
+// ── ALLOC CHART ──
+function buildAllocChart() {
+  if (!portfolio.length) { destroyChart('allocChart'); return; }
+  const labels = portfolio.map(h => h.ticker);
+  const values = portfolio.map(h => h.ltp * h.qty);
+  const colors = ['#3b82f6','#22c55e','#a78bfa','#2dd4bf','#f59e0b','#ef4444','#ec4899','#f97316'];
+  destroyChart('allocChart');
+  charts['allocChart'] = new Chart(document.getElementById('allocChart'), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: values, backgroundColor: colors.slice(0, labels.length), borderWidth: 0, hoverOffset: 4 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { color: '#8b90a0', font: { family: 'IBM Plex Mono', size: 11 }, boxWidth: 10, padding: 12 } }
+      },
+      cutout: '65%'
+    }
+  });
+}
+
+// ── CLAUDE API ──
+async function callClaude(system, userMsg, outputId, spinnerId) {
+  const out = document.getElementById(outputId);
+  const spin = spinnerId ? document.getElementById(spinnerId) : null;
+  out.className = 'ai-block loading';
+  out.textContent = '';
+  if (spin) spin.style.display = 'inline-block';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system,
+        messages: [{ role: 'user', content: userMsg }]
+      })
+    });
+    const data = await res.json();
+    const text = (data.content || []).map(b => b.type === 'text' ? b.text : '').join('');
+    out.className = 'ai-block';
+    out.textContent = text || 'No response received.';
+  } catch (e) {
+    out.className = 'ai-block';
+    out.textContent = 'Could not reach AI engine. Check your connection and try again.';
+  }
+  if (spin) spin.style.display = 'none';
+}
+
+// ── ANALYSE STOCK ──
+function analyzeStock() {
+  const ticker = document.getElementById('tickerInput').value.trim().toUpperCase();
+  if (!ticker) return;
+  currentTicker = ticker;
+
+  document.getElementById('tech-title').textContent = ticker + ' · Technical Analysis';
+  document.getElementById('fund-title').textContent = ticker + ' · Fundamentals';
+
+  const m = seedMetrics(ticker);
+  seedCharts(ticker);
+
+  // Technical AI
+  const techSys = `You are a senior equity research analyst at an Indian hedge fund. Produce a high-signal technical assessment in 180-220 words for a NSE-listed stock. Structure: (1) Trend summary, (2) key support and resistance levels, (3) RSI and momentum reading, (4) 2-4 week tactical outlook with a clear directional call (Bullish/Bearish/Neutral). Use ₹ for prices. Be specific and actionable. No markdown formatting.`;
+  const techUser = `Stock: ${ticker} on NSE. LTP: ₹${m.ltp.toLocaleString('en-IN')}, 1D change: ${m.chg}%, 52W High: ₹${m.hi.toLocaleString('en-IN')}, 52W Low: ₹${m.lo.toLocaleString('en-IN')}, RSI(14): ${m.rsiVal}, MACD: ${m.macdRaw.toFixed(1)}. Provide your full technical assessment.`;
+  callClaude(techSys, techUser, 'tech-ai', 'tech-spinner');
+
+  // Fundamental AI
+  const fundSys = `You are a fundamental equity analyst at an Indian hedge fund specialising in NSE/BSE listed companies. Produce a sharp 180-220 word fundamental assessment covering: (1) Valuation vs sector peers, (2) Profitability and margin quality, (3) Balance sheet and capital allocation, (4) Clear Buy/Hold/Sell call with a 12-month target price range in ₹. Use ₹ for all prices. No markdown formatting.`;
+  const fundUser = `Stock: ${ticker} (NSE). P/E: ${m.pe}x, EV/EBITDA: ${m.ev}x, P/B: ${m.pb}x, ROCE: ${m.roce}%, D/E: ${m.de}x, Dividend yield: ${m.divY}%. Revenue trend growing YoY. Provide your full fundamental view with a rating and target.`;
+  callClaude(fundSys, fundUser, 'fund-ai', 'fund-spinner');
+}
+
+// ── MACRO REFRESH ──
+async function refreshMacro() {
+  buildMacroCharts();
+  const btn = document.getElementById('macroBtn');
+  btn.disabled = true;
+  document.getElementById('macro-spinner').style.display = 'inline-block';
+
+  const sys = `You are a macro research analyst at an Indian hedge fund. Analyse current Indian macroeconomic conditions and produce exactly 3 structured signals for equity investors. Format each signal as: SIGNAL TITLE IN CAPS (one line), then a 2-sentence insight on the next line. Signals should cover: RBI monetary policy stance, FII/DII flow dynamics, and rupee/global macro impact on Indian equities. Total ~160 words. No markdown.`;
+  const usr = `RBI repo rate: 6.50% (cut cycle likely in FY26 if CPI stays below 5%). CPI: 4.83% YoY. USD/INR: ₹83.42. 10Y G-Sec yield: 7.02%. Nifty 50 trailing P/E: 22.4x. India VIX: 13.6. FII net flows last 5 sessions: mixed (+₹1240, -₹860, +₹2100, -₹320, +₹980 Cr). DII flows largely offsetting. El Niño monsoon risk unresolved. Provide 3 macro signals for Indian equity allocation.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1000, system: sys, messages: [{ role: 'user', content: usr }] })
+    });
+    const data = await res.json();
+    const text = (data.content || []).map(b => b.type === 'text' ? b.text : '').join('');
+    renderMacroSignals(text);
+  } catch(e) {
+    document.getElementById('macro-signals').innerHTML = '<div class="empty">Could not fetch macro signals. Try again.</div>';
+  }
+  btn.disabled = false;
+  document.getElementById('macro-spinner').style.display = 'none';
+}
+
+function renderMacroSignals(text) {
+  const container = document.getElementById('macro-signals');
+  container.innerHTML = '';
+  const lines = text.split('\n').filter(l => l.trim());
+  const icons = ['📈','📉','🌏'];
+  const cls = ['bull','bear','neut'];
+  let signalIdx = 0;
+  let currentDiv = null;
+  let descLines = [];
+
+  const flush = () => {
+    if (currentDiv && descLines.length) {
+      currentDiv.querySelector('.signal-desc').textContent = descLines.join(' ');
+      descLines = [];
+    }
+  };
+
+  lines.forEach(line => {
+    const trimmed = line.trim();
+    if (trimmed === trimmed.toUpperCase() && trimmed.length > 4 && signalIdx < 3) {
+      flush();
+      currentDiv = document.createElement('div');
+      currentDiv.className = 'signal-row';
+      const i = signalIdx % 3;
+      currentDiv.innerHTML = `<div class="signal-icon ${cls[i]}">${icons[i]}</div><div class="signal-text"><div class="signal-title">${trimmed}</div><div class="signal-desc"></div></div>`;
+      container.appendChild(currentDiv);
+      signalIdx++;
+    } else if (currentDiv) {
+      descLines.push(trimmed);
+      currentDiv.querySelector('.signal-desc').textContent = descLines.join(' ');
+    }
+  });
+  flush();
+  if (!container.innerHTML) {
+    container.innerHTML = `<div style="font-size:13px;color:var(--text);line-height:1.7;">${text}</div>`;
+  }
+}
+
+// ── PORTFOLIO ──
+function addCurrentToPortfolio() {
+  if (!currentTicker) { alert('Analyse a stock first.'); return; }
+  const qty = parseInt(prompt('Quantity of ' + currentTicker + '?') || '0');
+  if (!qty || qty <= 0) return;
+  const cost = parseFloat(prompt('Average cost per share (₹)?') || '0');
+  if (!cost || cost <= 0) return;
+  addHolding(currentTicker, qty, cost);
+}
+
+function manualAdd() {
+  const ticker = document.getElementById('p-ticker').value.trim().toUpperCase();
+  const qty = parseInt(document.getElementById('p-qty').value);
+  const cost = parseFloat(document.getElementById('p-cost').value);
+  if (!ticker || !qty || !cost || qty <= 0 || cost <= 0) { alert('Please fill in all fields correctly.'); return; }
+  addHolding(ticker, qty, cost);
+  document.getElementById('p-ticker').value = '';
+  document.getElementById('p-qty').value = '';
+  document.getElementById('p-cost').value = '';
+}
+
+function addHolding(ticker, qty, cost) {
+  const s = seedOf(ticker);
+  const ltp = Math.round(cost * (0.72 + rng(s) * 0.65));
+  portfolio.push({ ticker, qty, cost, ltp, pnl: (ltp - cost) * qty });
+  renderPortfolio();
+}
+
+function removeHolding(idx) {
+  portfolio.splice(idx, 1);
+  renderPortfolio();
+}
+
+function renderPortfolio() {
+  const body = document.getElementById('port-body');
+  body.innerHTML = '';
+  if (!portfolio.length) {
+    body.innerHTML = '<tr><td colspan="7" class="empty" style="padding:32px;">No holdings yet.</td></tr>';
+    ['p-count','p-invested','p-current','p-pnl','p-ret'].forEach(id => {
+      const el = document.getElementById(id);
+      el.textContent = id === 'p-count' ? '0' : '₹0';
+      el.className = 'metric-val';
+    });
+    destroyChart('allocChart');
+    return;
+  }
+
+  let invested = 0, current = 0, totalPnl = 0;
+  portfolio.forEach((h, i) => {
+    invested += h.cost * h.qty;
+    current += h.ltp * h.qty;
+    totalPnl += h.pnl;
+    const pnlPct = ((h.ltp - h.cost) / h.cost * 100).toFixed(1);
+    const sig = h.pnl > 0 ? '<span class="badge badge-buy">BUY</span>' : h.pnl < -(h.cost * h.qty * 0.08) ? '<span class="badge badge-sell">SELL</span>' : '<span class="badge badge-hold">HOLD</span>';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="ticker-tag">${h.ticker}</span></td>
+      <td class="mono-val">${h.qty}</td>
+      <td class="mono-val">₹${h.cost.toLocaleString('en-IN')}</td>
+      <td class="mono-val">₹${h.ltp.toLocaleString('en-IN')}</td>
+      <td class="mono-val ${h.pnl >= 0 ? 'green' : 'red'}" style="color:${h.pnl >= 0 ? 'var(--green)' : 'var(--red)'}">
+        ${h.pnl >= 0 ? '+' : ''}₹${Math.abs(Math.round(h.pnl)).toLocaleString('en-IN')} (${h.pnl >= 0 ? '+' : ''}${pnlPct}%)
+      </td>
+      <td>${sig}</td>
+      <td><button class="del-btn" onclick="removeHolding(${i})">✕</button></td>`;
+    body.appendChild(tr);
+  });
+
+  document.getElementById('p-count').textContent = portfolio.length;
+  document.getElementById('p-invested').textContent = '₹' + Math.round(invested).toLocaleString('en-IN');
+  document.getElementById('p-current').textContent = '₹' + Math.round(current).toLocaleString('en-IN');
+
+  const pnlEl = document.getElementById('p-pnl');
+  pnlEl.textContent = (totalPnl >= 0 ? '+' : '') + '₹' + Math.abs(Math.round(totalPnl)).toLocaleString('en-IN');
+  pnlEl.className = 'metric-val ' + (totalPnl >= 0 ? 'green' : 'red');
+
+  const retPct = ((current - invested) / invested * 100).toFixed(1);
+  const retEl = document.getElementById('p-ret');
+  retEl.textContent = (retPct >= 0 ? '+' : '') + retPct + '%';
+  retEl.className = 'metric-val ' + (retPct >= 0 ? 'green' : 'red');
+
+  buildAllocChart();
+}
+
+async function reviewPortfolio() {
+  if (!portfolio.length) { alert('Add holdings first.'); return; }
+  const sys = `You are a senior portfolio manager at an Indian hedge fund. Review the given NSE equity portfolio and deliver a sharp 200-word analysis covering: (1) Concentration risk and top holding weight, (2) Sector and thematic diversification, (3) P&L quality — which positions are working vs dragging, (4) 2-3 specific, actionable rebalancing suggestions with ₹ targets. Hedge-fund tone, no fluff, no markdown.`;
+  const holdings = portfolio.map(h => `${h.ticker}: ${h.qty} shares, avg ₹${h.cost}, LTP ₹${h.ltp}, P&L ₹${Math.round(h.pnl)}`).join('; ');
+  const totalInvested = portfolio.reduce((a, h) => a + h.cost * h.qty, 0);
+  const totalCurrent = portfolio.reduce((a, h) => a + h.ltp * h.qty, 0);
+  const usr = `Portfolio: ${holdings}. Total invested: ₹${Math.round(totalInvested).toLocaleString('en-IN')}, current value: ₹${Math.round(totalCurrent).toLocaleString('en-IN')}. Review and advise.`;
+  callClaude(sys, usr, 'port-ai', 'port-spinner');
+}
+
+// ── INIT ──
+buildMacroCharts();
+
+// Allow Enter key to trigger analysis
+document.getElementById('tickerInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') analyzeStock();
+});
+</script>
+</body>
+</html>
